@@ -7,6 +7,9 @@ import { requestMetrics } from "./middleware/requestMetrics.js";
 
 export const app = express();
 
+// This tells Express not to include the framework disclosure.
+app.disable("x-powered-by");
+
 // Request metrics middleware that starts a timer on each request and calculates the
 // duration of its lifecycle once it returns a response.
 app.use(requestMetrics);
