@@ -1,0 +1,311 @@
+openapi: 3.1.0
+info:
+  title: Task Manager API
+  version: 0.1.0 # Keep in sync with backend/package.json
+  # Proprietary license; no public URL or SPDX identifier is available.
+  # Redocly's info-license-strict warning is intentionally ignored.
+  license: 
+    name: Proprietary
+  description: REST API for the Task Manager app (v0.1.0 MVP).
+
+servers:
+  # If api version moves, edit the server URL explicitly.
+  # Next version spec should be its own file (e.g. openapi.v2.yaml).
+- url: http://localhost:3000/api/v1 # Use the port the api service exposes
+  description: Local development
+
+tags:
+- name: Tasks
+  description: Create, read,update, and delete tasks.
+
+# No authentication or authorization required.
+security: []
+
+paths: 
+  /tasks: # relative to the server URL, so the full path is http://localhost/api/v1/tasks
+    post:
+      tags: [Tasks]
+      summary: Create a task
+      operationId: createTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+            example:
+              title: Write the OpenAPI spec
+              dueDate: "2026-12-09"
+      responses:
+        '201':
+          description: Task created. Returns the new task.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: Validation failed (`VALIDATION_ERROR`) or the body is not valid JSON (`INVALID_JSON`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    
+    get:  
+      tags: [Tasks]
+      summary: List all tasks
+      operationId: listTasks  # No 4xx: this endpoint takes no input. Redocly's operation-4xx-response warning is intentionally ignored.
+      responses:
+        '200':
+          description: All tasks. An empty array when there are none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    delete:
+      tags: [Tasks]
+      summary: Delete all tasks
+      operationId: clearTasks # No 4xx: this endpoint takes no input. Redocly's operation-4xx-response warning is intentionally ignored.
+      responses:
+        '204':
+          description: All tasks deleted. No response body. Also returned when there were no tasks.
+        '500':
+          $ref: '#/components/responses/InternalError'
+    
+  /tasks/{id}:
+    parameters: # applies to every operation under /tasks/{id}
+      - $ref: '#/components/parameters/TaskId'
+    get:
+      tags: [Tasks]
+      summary: Get one task
+      operationId: getTask
+      responses:
+        '200':
+          description: The requested task.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: The id is not a positive integer (`VALIDATION_ERROR`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: No task with that id (`NOT_FOUND`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    delete:
+      tags: [Tasks]
+      summary: Delete one task
+      operationId: deleteTask
+      responses:
+        '204':
+          description: Task deleted. No response body.
+        '400':
+          description: The id is not a positive integer (`VALIDATION_ERROR`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: No task with that id (`NOT_FOUND`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    patch:
+      tags: [Tasks]
+      summary: Update a task
+      operationId: updateTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTaskRequest'
+            example:
+              status: IN_PROGRESS
+      responses:
+        '200':
+          description: Task updated. Returns the updated task.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: Invalid id or body (`VALIDATION_ERROR`), including an empty body, or the body is not valid JSON (`INVALID_JSON`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: No task with that id (`NOT_FOUND`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  schemas:
+    TaskStatus:
+      type: string
+      enum: [TODO, IN_PROGRESS, DONE]
+      description: Workflow state of a task. Defaults to `TODO` when omitted on create.
+
+    TaskPriority:
+      type: string
+      enum: [LOW, MEDIUM, HIGH]
+      description: Importance of a task. Defaults to `LOW` when omitted on create.
+
+    Task:
+      type: object
+      description: A task as returned by the API.
+      required: [id, title, description, status, priority, dueDate, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 42
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: Write the OpenAPI spec
+        description:
+          type: [string, "null"]
+          maxLength: 5000
+          description: Free text. `null` when the task has no description.
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+        priority:
+          $ref: '#/components/schemas/TaskPriority'
+        dueDate:
+          type: [string, "null"]
+          format: date
+          description: Calendar date in `YYYY-MM-DD` format, or `null` when unset.
+          example: "2026-12-09"
+        createdAt:
+          type: string
+          format: date-time
+          description: Set once when the task is created (FR9).
+        updatedAt:
+          type: string
+          format: date-time
+          description: Updated on every edit (FR9).
+
+    ErrorResponse:
+      type: object
+      description: Standard error body returned for every failed request (NFR1).
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [VALIDATION_ERROR, INVALID_JSON, NOT_FOUND, INTERNAL_ERROR]
+              description: Machine-readable error code.
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              description: Human-readable summary. Never includes stack traces or internals.
+              example: Validation failed
+            details:
+              type: array
+              description: Present only on validation errors; one entry per problem.
+              items:
+                type: object
+                required: [field, message]
+                properties:
+                  field:
+                    type: string
+                    example: title
+                  message:
+                    type: string
+                    example: "Invalid input: expected string, received undefined"
+  
+    CreateTaskRequest:
+      type: object
+      description: Body for creating a task (FR1, FR7, FR8).
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Trimmed before validation, so a whitespace-only title is rejected.
+        description:
+          type: [string, "null"]
+          maxLength: 5000
+          description: Trimmed. An empty or whitespace-only string is stored as `null`.
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+        priority:
+          $ref: '#/components/schemas/TaskPriority'
+        dueDate:
+          type: [string, "null"]
+          format: date
+          description: Calendar date in `YYYY-MM-DD` format.
+          example: "2026-12-09"
+      
+    UpdateTaskRequest:
+      type: object
+      description: Body for updating a task (FR4). Every field is optional, but at least one must be provided.
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Trimmed before validation, so a whitespace-only title is rejected.
+        description:
+          type: [string, "null"]
+          maxLength: 5000
+          description: Trimmed. An empty or whitespace-only string clears the description (stored as `null`).
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+        priority:
+          $ref: '#/components/schemas/TaskPriority'
+        dueDate:
+          type: [string, "null"]
+          format: date
+          description: Calendar date in `YYYY-MM-DD` format. `null` clears it.
+          example: "2026-12-09"
+
+  parameters: 
+    TaskId: # a reuseable path parameter for a Task's ID.
+      name: id
+      in: path
+      required: true
+      description: Numeric id of the task.
+      schema:
+        type: integer
+        minimum: 1
+      example: 7
+  
+  responses:
+    InternalError:  # the shared 500 response.
+      description: Unexpected server error (`INTERNAL_ERROR`). No internal details are exposed (NFR1).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
