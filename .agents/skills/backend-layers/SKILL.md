@@ -17,3 +17,16 @@ description: Use when creating or editing Express routes, controllers, services,
 - Use `type` imports for types. Export named, not default.
 - Keep every function small and typed; no `any`.
 - Limits: title max 255, description max 5000 (constants in `src/schemas/task.schema.ts`). Never hardcode them elsewhere.
+
+## Imports and comments
+- Relative imports need the `.js` extension (ESM, NodeNext).
+- Every exported service and repository method has a TSDoc comment explaining why, not what.
+
+## Errors and validation
+- Throw `AppError` subclasses from `src/errors/`. Never leak stack traces.
+- Error response shape: `{ "error": { "code", "message", "details"? } }`.
+- `validateRequest` (`src/middleware/validateRequest.ts`) runs before controllers. It replaces `req.body` with parsed data and puts parsed params in `res.locals.params`. Controllers read `req.body` and `res.locals.params.id`.
+- `code` is an enum in the OpenAPI spec. Adding an error code requires a spec update.
+
+## Mounting
+- Routers register relative paths (`/`, `/:id`). `app.ts` mounts the task router at `/api/v1/tasks`. Do not change the mount.
