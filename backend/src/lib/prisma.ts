@@ -15,7 +15,7 @@ const adapter = new PrismaPg({
 // `log` property prints output to the console depending on the given option.
 export const prisma = new PrismaClient({
   adapter,
-  log: process.env.NODE_ENV !== "test" 
+  log: process.env.NODE_ENV !== "production" 
     ? ["query", "warn", "error"]
     : ["warn", "error"],
 });
