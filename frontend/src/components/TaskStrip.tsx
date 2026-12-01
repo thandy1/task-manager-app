@@ -1,6 +1,7 @@
 import type { Task } from '../api/client';
 import { formatDueDate, localToday } from '../utils/date';
 import { isOverdue } from '../utils/isOverdue';
+import { statusLabels } from '../utils/labels';
 
 type TaskStripProps = {
   task: Task;
@@ -71,7 +72,7 @@ export function TaskStrip({ task, onOpenTask, onEditTask, onDeleteTask }: TaskSt
           )}
         </div>
         <span className={`inline-flex shrink-0 items-center rounded-full px-3 py-1 text-xs font-medium ${statusClasses[task.status]}`}>
-          {task.status}
+          {statusLabels[task.status].toUpperCase()}
         </span>
         <span
           aria-label={`${task.priority} priority`}

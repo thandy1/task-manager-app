@@ -1,4 +1,5 @@
 import type { Task } from '../api/client';
+import { statusLabels } from '../utils/labels';
 import { TaskStrip } from './TaskStrip';
 
 type AppShellProps = {
@@ -6,6 +7,7 @@ type AppShellProps = {
   loading: boolean;
   error: string | null;
   onRetry: () => void;
+  onAddTask: () => void;
   onOpenTask?: (task: Task) => void;
   onEditTask?: (task: Task) => void;
   onDeleteTask?: (task: Task) => void;
@@ -54,13 +56,19 @@ export function AppShell({
   loading,
   error,
   onRetry,
+  onAddTask,
   onOpenTask,
   onEditTask,
   onDeleteTask,
 }: AppShellProps) {
-  const todoCount = tasks.filter((task) => task.status === 'TODO').length;
-  const inProgressCount = tasks.filter((task) => task.status === 'IN_PROGRESS').length;
-  const doneCount = tasks.filter((task) => task.status === 'DONE').length;
+  const statusCounts: Record<Task['status'], number> = {
+    TODO: tasks.filter((task) => task.status === 'TODO').length,
+    IN_PROGRESS: tasks.filter((task) => task.status === 'IN_PROGRESS').length,
+    DONE: tasks.filter((task) => task.status === 'DONE').length,
+  };
+  const footerCounts = (['TODO', 'IN_PROGRESS', 'DONE'] as const)
+    .map((status) => `${statusCounts[status]} ${statusLabels[status]}`)
+    .join(' · ');
 
   return (
     <div className="min-h-screen bg-surface text-ink">
@@ -94,6 +102,7 @@ export function AppShell({
             <button
               type="button"
               className="inline-flex h-11 items-center gap-2 rounded-md bg-brand px-4 text-sm font-medium text-white transition-opacity hover:opacity-90"
+              onClick={onAddTask}
             >
               <PlusIcon />
               Add
@@ -143,7 +152,7 @@ export function AppShell({
 
       <footer className="fixed inset-x-0 bottom-0 z-10 h-16 bg-surface">
         <div className="mx-auto flex h-full max-w-360 items-center px-6 text-xs text-muted sm:px-10 lg:px-20">
-          <p>{todoCount} TODO <span className="mx-1.5">·</span> {inProgressCount} IN_PROGRESS <span className="mx-1.5">·</span> {doneCount} DONE</p>
+          <p>{footerCounts}</p>
         </div>
       </footer>
     </div>
