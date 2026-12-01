@@ -27,6 +27,7 @@ Not a table. Each task is a horizontal row strip, similar to an email inbox.
 - Strip hover: light gray highlight.
 - The list scrolls inside its own container (`overflow-y-auto`). Header and footer stay fixed.
   The API returns all tasks in one array; no pagination in v0.1.0.
+- Under the title, show the description in smaller gray text (`text-muted`), truncated to one line. Omit the line when the description is null or empty.
 
 ### Footer
 Fixed at the bottom. Single line showing the count per status only (the total lives in the header badge).
