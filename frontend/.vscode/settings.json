@@ -1,0 +1,5 @@
+{
+  "css.lint.unknownAtRules": "ignore",
+  // tells VS Code to treat CSS files as Tailwind CSS for language support and IntelliSense.
+  "files.associations": { "src/*.css": "tailwindcss"}
+}
