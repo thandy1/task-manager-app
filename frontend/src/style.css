@@ -1,1 +1,10 @@
 @import "tailwindcss";
+
+@theme {
+  --color-brand: #22c55e;
+  --color-danger: #ef4444;
+  --color-edit: #eab308;
+  --color-surface: #f8f8f8;
+  --color-line: #e0e0e0;
+  --color-muted: #737373;
+}

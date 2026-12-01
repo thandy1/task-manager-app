@@ -1,3 +1,8 @@
+/**
+ * Provides the frontend's API client for communicating with the backend.
+ * Defines API types and handles requests, responses, and API errors.
+ */
+
 import type { components } from '../types/api';
 
 export type Task = components['schemas']['Task'];
@@ -8,6 +13,7 @@ type ApiErrorBody = components['schemas']['ErrorResponse'];
 type ApiErrorCode = ApiErrorBody['error']['code'];
 type ApiErrorDetail = NonNullable<ApiErrorBody['error']['details']>[number];
 
+/** Represents an API error response. */
 export class ApiError extends Error {
   readonly code: ApiErrorCode;
   readonly details?: ApiErrorDetail[];
@@ -34,6 +40,7 @@ const errorCodes: ApiErrorCode[] = [
   'INTERNAL_ERROR',
 ];
 
+/** Checks whether a value matches the API error response structure. */
 function isApiErrorBody(value: unknown): value is ApiErrorBody {
   if (typeof value !== 'object' || value === null || !('error' in value)) {
     return false;
@@ -66,6 +73,7 @@ function isApiErrorBody(value: unknown): value is ApiErrorBody {
 const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL;
 const baseUrl = configuredBaseUrl?.replace(/\/+$/, '');
 
+/** Sends an API request and handles its response. */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!baseUrl) {
     throw new Error('VITE_API_BASE_URL is not configured.');
@@ -104,6 +112,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+/** Builds fetch options for a JSON request body. */
 function jsonRequest(method: 'POST' | 'PATCH', body: CreateTaskRequest | UpdateTaskRequest): RequestInit {
   return {
     method,
@@ -112,26 +121,32 @@ function jsonRequest(method: 'POST' | 'PATCH', body: CreateTaskRequest | UpdateT
   };
 }
 
+/** Retrieves all tasks. */
 export function listTasks(): Promise<Task[]> {
   return request<Task[]>('/tasks');
 }
 
+/** Retrieves a task by ID. */
 export function getTask(id: number): Promise<Task> {
   return request<Task>(`/tasks/${id}`);
 }
 
+/** Creates a task. */
 export function createTask(body: CreateTaskRequest): Promise<Task> {
   return request<Task>('/tasks', jsonRequest('POST', body));
 }
 
+/** Updates a task by ID. */
 export function updateTask(id: number, body: UpdateTaskRequest): Promise<Task> {
   return request<Task>(`/tasks/${id}`, jsonRequest('PATCH', body));
 }
 
+/** Deletes a task by ID. */
 export function deleteTask(id: number): Promise<void> {
   return request<void>(`/tasks/${id}`, { method: 'DELETE' });
 }
 
+/** Deletes all tasks. */
 export function clearTasks(): Promise<void> {
   return request<void>('/tasks', { method: 'DELETE' });
 }
