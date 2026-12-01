@@ -1,6 +1,4 @@
 {
   "js/ts.preferences.importModuleSpecifier": "relative",
   "js/ts.preferences.importModuleSpecifierEnding": "js",
-  /* VS Code's built-in CSS checker doesn't know Tailwind v4's @theme at-rule. */
-  "css.lint.unknownAtRules": "ignore"
 }
