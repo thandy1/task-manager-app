@@ -8,7 +8,6 @@ export function useTasks() {
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
-    setLoading(true);
     setError(null);
 
     try {

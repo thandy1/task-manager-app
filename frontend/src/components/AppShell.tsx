@@ -8,6 +8,7 @@ type AppShellProps = {
   error: string | null;
   onRetry: () => void;
   onAddTask: () => void;
+  onClearAll: () => void;
   onOpenTask?: (task: Task) => void;
   onEditTask?: (task: Task) => void;
   onDeleteTask?: (task: Task) => void;
@@ -57,6 +58,7 @@ export function AppShell({
   error,
   onRetry,
   onAddTask,
+  onClearAll,
   onOpenTask,
   onEditTask,
   onDeleteTask,
@@ -95,6 +97,7 @@ export function AppShell({
             <button
               type="button"
               className="inline-flex h-11 items-center gap-2 rounded-md border border-danger bg-white px-4 text-sm font-medium text-danger transition-colors hover:bg-surface"
+              onClick={onClearAll}
             >
               <TrashIcon />
               Clear All
