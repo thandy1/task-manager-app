@@ -1,3 +1,16 @@
+import type { Task } from '../api/client';
+import { TaskStrip } from './TaskStrip';
+
+type AppShellProps = {
+  tasks: Task[];
+  loading: boolean;
+  error: string | null;
+  onRetry: () => void;
+  onOpenTask?: (task: Task) => void;
+  onEditTask?: (task: Task) => void;
+  onDeleteTask?: (task: Task) => void;
+};
+
 function BrandIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-5">
@@ -28,20 +41,33 @@ function PlusIcon() {
 
 function EmptyStateIcon() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-7 text-[#a3a3a3]">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-7 text-muted">
       <path d="M3.5 12.5 6.8 6h10.4l3.3 6.5v5a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1v-5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
       <path d="M3.5 12.5h5l1.4 2h4.2l1.4-2h5" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
     </svg>
   );
 }
 
-export function AppShell() {
+/** Renders the fixed task manager shell and its task list. */
+export function AppShell({
+  tasks,
+  loading,
+  error,
+  onRetry,
+  onOpenTask,
+  onEditTask,
+  onDeleteTask,
+}: AppShellProps) {
+  const todoCount = tasks.filter((task) => task.status === 'TODO').length;
+  const inProgressCount = tasks.filter((task) => task.status === 'IN_PROGRESS').length;
+  const doneCount = tasks.filter((task) => task.status === 'DONE').length;
+
   return (
-    <div className="min-h-screen bg-[#f8f8f8] text-[#1a1a1a]">
-      <header className="fixed inset-x-0 top-0 z-10 h-20 border-b border-[#e0e0e0] bg-white">
-        <div className="mx-auto flex h-full max-w-[1440px] items-center px-6 sm:px-10 lg:px-20">
+    <div className="min-h-screen bg-surface text-ink">
+      <header className="fixed inset-x-0 top-0 z-10 h-20 border-b border-line bg-white">
+        <div className="mx-auto flex h-full max-w-360 items-center px-6 sm:px-10 lg:px-20">
           <div className="flex items-center gap-3">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-[#22c55e] text-white">
+            <span className="flex size-9 items-center justify-center rounded-lg bg-brand text-white">
               <BrandIcon />
             </span>
             <h1 className="text-xl font-bold tracking-tight">Task Manager</h1>
@@ -49,25 +75,25 @@ export function AppShell() {
         </div>
       </header>
 
-      <main className="fixed inset-x-0 bottom-16 top-20 mx-auto flex w-full max-w-[1440px] flex-col px-6 pb-6 pt-10 sm:px-10 lg:px-20">
+      <main className="fixed inset-x-0 bottom-16 top-20 mx-auto flex w-full max-w-360 flex-col px-6 pb-6 pt-10 sm:px-10 lg:px-20">
         <div className="mb-6 flex min-h-14 items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <h2 className="text-2xl font-bold tracking-tight">All Tasks</h2>
-            <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-md border border-[#e0e0e0] bg-white px-2 text-sm text-[#737373]">
-              0
+            <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-md border border-line bg-white px-2 text-sm text-muted">
+              {tasks.length}
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-3">
             <button
               type="button"
-              className="inline-flex h-11 items-center gap-2 rounded-md border border-[#ef4444] bg-white px-4 text-sm font-medium text-[#ef4444] transition-colors hover:bg-red-50"
+              className="inline-flex h-11 items-center gap-2 rounded-md border border-danger bg-white px-4 text-sm font-medium text-danger transition-colors hover:bg-surface"
             >
               <TrashIcon />
               Clear All
             </button>
             <button
               type="button"
-              className="inline-flex h-11 items-center gap-2 rounded-md bg-[#22c55e] px-4 text-sm font-medium text-white transition-colors hover:bg-green-600"
+              className="inline-flex h-11 items-center gap-2 rounded-md bg-brand px-4 text-sm font-medium text-white transition-opacity hover:opacity-90"
             >
               <PlusIcon />
               Add
@@ -76,20 +102,51 @@ export function AppShell() {
         </div>
 
         <section aria-label="Task list" className="min-h-0 flex-1 overflow-y-auto">
-          <div className="flex h-full min-h-64 flex-col items-center justify-center gap-5 text-center">
-            <span className="flex size-16 items-center justify-center rounded-2xl border border-[#e0e0e0] bg-white">
-              <EmptyStateIcon />
-            </span>
-            <p className="text-base text-[#737373]">No tasks yet. Click Add to get started.</p>
-          </div>
+          {loading ? (
+            <div role="status" className="flex h-full min-h-64 items-center justify-center text-sm text-muted">
+              Loading tasks…
+            </div>
+          ) : error ? (
+            <div role="alert" className="flex h-full min-h-64 flex-col items-center justify-center gap-4 text-center">
+              <p className="text-sm text-muted">{error}</p>
+              <button
+                type="button"
+                className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
+                onClick={onRetry}
+              >
+                Retry
+              </button>
+            </div>
+          ) : tasks.length === 0 ? (
+            <div className="flex h-full min-h-64 flex-col items-center justify-center gap-5 text-center">
+              <span className="flex size-16 items-center justify-center rounded-2xl border border-line bg-white">
+                <EmptyStateIcon />
+              </span>
+              <p className="text-base text-muted">No tasks yet. Click Add to get started.</p>
+            </div>
+          ) : (
+            <ul className="space-y-3">
+              {tasks.map((task) => (
+                <li key={task.id}>
+                  <TaskStrip
+                    task={task}
+                    onOpenTask={onOpenTask}
+                    onEditTask={onEditTask}
+                    onDeleteTask={onDeleteTask}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </main>
 
-      <footer className="fixed inset-x-0 bottom-0 z-10 h-16 bg-[#f8f8f8]">
-        <div className="mx-auto flex h-full max-w-[1440px] items-center px-6 text-xs text-[#737373] sm:px-10 lg:px-20">
-          <p>0 TODO <span className="mx-1.5">·</span> 0 IN_PROGRESS <span className="mx-1.5">·</span> 0 DONE</p>
+      <footer className="fixed inset-x-0 bottom-0 z-10 h-16 bg-surface">
+        <div className="mx-auto flex h-full max-w-360 items-center px-6 text-xs text-muted sm:px-10 lg:px-20">
+          <p>{todoCount} TODO <span className="mx-1.5">·</span> {inProgressCount} IN_PROGRESS <span className="mx-1.5">·</span> {doneCount} DONE</p>
         </div>
       </footer>
     </div>
   );
 }
+

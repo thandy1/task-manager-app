@@ -7,4 +7,11 @@
   --color-surface: #f8f8f8;
   --color-line: #e0e0e0;
   --color-muted: #737373;
+  --color-ink: #1a1a1a;
+  --color-status-todo: var(--color-blue-600);
+  --color-status-todo-soft: var(--color-blue-50);
+  --color-status-in-progress: var(--color-orange-600);
+  --color-status-in-progress-soft: var(--color-orange-50);
+  --color-status-done: var(--color-purple-600);
+  --color-status-done-soft: var(--color-purple-50);
 }
