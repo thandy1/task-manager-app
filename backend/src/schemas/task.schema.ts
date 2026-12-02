@@ -8,8 +8,15 @@ const TITLE_MAX = 255; // Max character length for a title property.
 const DESCRIPTION_MAX = 5000;  
 
 // Must match the PostgreSQL enums defined in prisma/schema.prisma.
-export const taskStatusSchema = z.enum(["TODO", "IN_PROGRESS", "DONE"]);
-export const taskPrioritySchema = z.enum(["LOW", "MEDIUM", "HIGH"]);
+export const taskStatusSchema = z.enum(
+    ["TODO", "IN_PROGRESS", "DONE"], 
+    { error: "Status must be one of: TODO, IN_PROGRESS, DONE" }, 
+);
+
+export const taskPrioritySchema = z.enum(
+    ["LOW", "MEDIUM", "HIGH"],
+    { error: "Priority must be one of: LOW, MEDIUM, HIGH" },
+);
 
 // POST /tasks body (FR1, FR7, FR8)
 export const createTaskSchema = z.object({
