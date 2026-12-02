@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@layer base {
+  button:not(:disabled),
+  [role="button"],
+  select,
+  input[type="date"] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+}
+
+@theme {
+  --color-brand: #22c55e;
+  --color-danger: #ef4444;
+  --color-edit: #eab308;
+  --color-surface: #f8f8f8;
+  --color-line: #e0e0e0;
+  --color-muted: #737373;
+  --color-ink: #1a1a1a;
+  --color-status-todo: var(--color-blue-600);
+  --color-status-todo-soft: var(--color-blue-50);
+  --color-status-in-progress: var(--color-orange-600);
+  --color-status-in-progress-soft: var(--color-orange-50);
+  --color-status-done: var(--color-purple-600);
+  --color-status-done-soft: var(--color-purple-50);
+}

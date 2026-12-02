@@ -15,8 +15,14 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 - Zod schema for creating, updating, and retrieving by ID.
 - Multi-stage Dockerfile for the backend API (non-root runtime user, production dependencies only).
 - Docker Compose `migrate` and `api` services; `docker compose up` now starts the database, applies migrations, and runs the API.
+- GitHub Actions CI workflow: installs dependencies, runs typecheck and the Vitest suite with coverage against a PostgreSQL service container.
+- Single-page React frontend (Vite, TypeScript, Tailwind CSS) with a typed API client generated from `openapi.yaml`.
+- Task list with status pills, priority indicators, overdue styling, and per-status footer counts.
+- Add, Edit, Details, Delete, and Clear All modals with per-field API validation errors.
+- Loading, error, and retry states, including a friendly message when the API is unreachable.
+- Keyboard-accessible modals (Escape to close, focus trap, focus return) and visible keyboard focus for row actions.
+- CORS support with a configurable `CORS_ORIGIN` environment variable (comma-separated origins).
 
-### Changed
 ### Fixed
 - Production build crashed on startup because a `@src/` path alias was not resolved in compiled output.
 

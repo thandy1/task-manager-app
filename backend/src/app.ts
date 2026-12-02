@@ -4,6 +4,8 @@ import { errorHandler } from "./middleware/errorHandler.js";
 import { notFoundHandler } from "./middleware/notFoundHandler.js";
 import { taskRouter } from "./routes/task.routes.js";
 import { requestMetrics } from "./middleware/requestMetrics.js";
+import { env } from "./configs/env.js";
+import cors from "cors";
 
 export const app = express();
 
@@ -13,6 +15,9 @@ app.disable("x-powered-by");
 // Request metrics middleware that starts a timer on each request and calculates the
 // duration of its lifecycle once it returns a response.
 app.use(requestMetrics);
+
+// Allows requests from configured frontend origins.
+app.use(cors({ origin: env.corsOrigins }));
 
 // Parses JSON request bodies into req.body.
 // Malformed JSON is passed on to the error handler.

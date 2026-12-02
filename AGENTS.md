@@ -16,7 +16,8 @@ Read the matching skill in `.agents/skills/` before writing code:
 - Do not write tests unless the prompt asks for them.
 - Never run `npm audit fix --force` or upgrade Prisma. Prisma is pinned to 7.10.1.
 - Never start or stop Docker containers. If a task needs the database, ask the user to start it (setup is in `docs/docker.md`).
-- Comments: only where the reason for the code isn't obvious.
+- Comments: only where the reason for the code isn't obvious.- Add short `//` comments only for non-obvious reasoning (why, not what). Do not narrate obvious code.
+- DocStrings: Document the purpose, usage, and public contract of exported code. Keep descriptions concise and avoid restating the implementation.
 
 ## Contract
 `backend/openapi.yaml` is the source of truth for the API and the Task shape. If any other doc disagrees on data, the spec wins.
