@@ -1,4 +1,5 @@
 import type { Task } from '../api/client';
+import { formatToday } from '../utils/date';
 import { statusLabels } from '../utils/labels';
 import { TaskStrip } from './TaskStrip';
 
@@ -71,6 +72,7 @@ export function AppShell({
   const footerCounts = (['TODO', 'IN_PROGRESS', 'DONE'] as const)
     .map((status) => `${statusCounts[status]} ${statusLabels[status]}`)
     .join(' · ');
+  const todayLabel = formatToday();
 
   return (
     <div className="min-h-screen bg-surface text-ink">
@@ -86,6 +88,7 @@ export function AppShell({
       </header>
 
       <main className="fixed inset-x-0 bottom-16 top-20 mx-auto flex w-full max-w-360 flex-col px-6 pb-6 pt-10 sm:px-10 lg:px-20">
+        <p className="mb-3 text-sm leading-5 text-muted">{todayLabel}</p>
         <div className="mb-6 flex min-h-14 items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <h2 className="text-2xl font-bold tracking-tight">All Tasks</h2>
@@ -105,6 +108,7 @@ export function AppShell({
             <button
               type="button"
               className="inline-flex h-11 items-center gap-2 rounded-md bg-brand px-4 text-sm font-medium text-white transition-opacity hover:opacity-90"
+              data-modal-focus-fallback
               onClick={onAddTask}
             >
               <PlusIcon />

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Task } from '../api/client';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import { formatDueDate, formatTimestamp } from '../utils/date';
 import { statusLabels } from '../utils/labels';
 
@@ -19,18 +20,23 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
 
 /** Displays a task's saved fields and timestamps. */
 export function TaskDetailsModal({ task, onClose }: TaskDetailsModalProps) {
+  const { dialogRef, onKeyDown } = useModalAccessibility({ onClose });
+
   return (
     <div
       className="fixed inset-0 z-30 flex items-center justify-center overflow-y-auto bg-black/40 p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
+      onKeyDown={onKeyDown}
     >
       <section
+        ref={dialogRef}
         aria-labelledby="task-details-title"
         aria-modal="true"
         className="my-auto w-full max-w-140 rounded-xl bg-white shadow-2xl"
         role="dialog"
+        tabIndex={-1}
       >
         <header className="relative border-b border-line px-7 py-6">
           <h2 id="task-details-title" className="pr-10 text-2xl font-bold tracking-tight">

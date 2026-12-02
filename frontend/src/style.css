@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+@layer base {
+  button:not(:disabled),
+  [role="button"],
+  select,
+  input[type="date"] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+}
+
 @theme {
   --color-brand: #22c55e;
   --color-danger: #ef4444;

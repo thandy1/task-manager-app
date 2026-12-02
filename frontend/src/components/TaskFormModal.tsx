@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError, type CreateTaskRequest, type Task } from '../api/client';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 import { statusLabels } from '../utils/labels';
 
 type FormState = {
@@ -51,6 +52,10 @@ export function TaskFormModal({ task, defaultPriority, onClose, onSubmit }: Task
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<FormField, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const { dialogRef, onKeyDown } = useModalAccessibility({
+    onClose,
+    closeLocked: saving,
+  });
 
   function updateField<K extends FormField>(field: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -112,12 +117,15 @@ export function TaskFormModal({ task, defaultPriority, onClose, onSubmit }: Task
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !saving) onClose();
       }}
+      onKeyDown={onKeyDown}
     >
       <section
+        ref={dialogRef}
         aria-labelledby="task-form-title"
         aria-modal="true"
         className="my-auto w-full max-w-140 overflow-hidden rounded-xl bg-white shadow-2xl"
         role="dialog"
+        tabIndex={-1}
       >
         <header className="relative px-7 pb-2 pt-6">
           <h2 id="task-form-title" className="text-2xl font-bold tracking-tight">
@@ -151,7 +159,7 @@ export function TaskFormModal({ task, defaultPriority, onClose, onSubmit }: Task
                 type="text"
                 required
                 maxLength={255}
-                autoFocus
+                data-modal-initial-focus
                 placeholder="Enter task title"
                 className={inputClassName}
                 value={form.title}

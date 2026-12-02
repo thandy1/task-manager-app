@@ -72,6 +72,7 @@ function isApiErrorBody(value: unknown): value is ApiErrorBody {
 
 const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL;
 const baseUrl = configuredBaseUrl?.replace(/\/+$/, '');
+const networkErrorMessage = 'Could not reach the server. Check your connection and try again.';
 
 /** Sends an API request and handles its response. */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -79,7 +80,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error('VITE_API_BASE_URL is not configured.');
   }
 
-  const response = await fetch(`${baseUrl}${path}`, init);
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl}${path}`, init);
+  } catch (caught) {
+    if (caught instanceof TypeError) {
+      throw new Error(networkErrorMessage, { cause: caught });
+    }
+    throw caught;
+  }
 
   if (!response.ok) {
     let body: unknown;

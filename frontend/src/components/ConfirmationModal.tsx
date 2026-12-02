@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useModalAccessibility } from '../hooks/useModalAccessibility';
 
 type ConfirmationModalProps = {
   mode: 'delete' | 'clear';
@@ -19,6 +20,10 @@ export function ConfirmationModal({ mode, onCancel, onConfirm }: ConfirmationMod
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isClear = mode === 'clear';
+  const { dialogRef, onKeyDown } = useModalAccessibility({
+    onClose: onCancel,
+    closeLocked: saving,
+  });
 
   async function confirm() {
     setSaving(true);
@@ -39,12 +44,15 @@ export function ConfirmationModal({ mode, onCancel, onConfirm }: ConfirmationMod
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !saving) onCancel();
       }}
+      onKeyDown={onKeyDown}
     >
       <section
+        ref={dialogRef}
         aria-labelledby="confirmation-title"
         aria-modal="true"
         className="my-auto w-full max-w-120 rounded-xl bg-white p-7 shadow-2xl"
         role="dialog"
+        tabIndex={-1}
       >
         <span className="mb-5 flex size-11 items-center justify-center rounded-full bg-danger/10 text-danger">
           <TrashIcon />

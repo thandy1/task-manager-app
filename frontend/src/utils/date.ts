@@ -15,6 +15,16 @@ export function localToday(): string {
   return `${year}-${month}-${day}`;
 }
 
+/** Formats today's date for the task list controls row. */
+export function formatToday(): string {
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(new Date());
+}
+
 /** Formats an ISO timestamp for the task details view. */
 export function formatTimestamp(timestamp: string): string {
   return new Intl.DateTimeFormat(undefined, {

@@ -57,7 +57,7 @@ export function TaskStrip({ task, onOpenTask, onEditTask, onDeleteTask }: TaskSt
   const overdue = isOverdue(task.dueDate, task.status, localToday());
 
   return (
-    <article className="group relative flex min-h-23 items-center gap-6 rounded-lg border border-line bg-white px-6 py-4 transition-colors hover:bg-surface">
+    <article className="group relative flex min-h-23 cursor-pointer items-center gap-6 rounded-lg border border-line bg-white px-6 py-4 transition-colors hover:bg-line/40">
       <button
         type="button"
         aria-label={`View task: ${task.title}`}

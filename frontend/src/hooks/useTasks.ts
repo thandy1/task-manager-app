@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ApiError, listTasks, type Task } from '../api/client';
+import { listTasks, type Task } from '../api/client';
 
 /** Loads the task list and exposes loading, error, and manual reload state. */
 export function useTasks() {
@@ -13,7 +13,7 @@ export function useTasks() {
     try {
       setTasks(await listTasks());
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : 'Could not reach the server.');
+      setError(caught instanceof Error ? caught.message : 'Could not reach the server.');
     } finally {
       setLoading(false);
     }
