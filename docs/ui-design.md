@@ -16,8 +16,9 @@ filter/sort dropdowns, view toggle (Table/Kanban/Calendar/Card).
 Fixed top header, full width. Left: app icon and title "Task Manager". Nothing on the right.
 
 ### Controls row
-Above the task list. Left: heading "All Tasks" with a badge showing the TOTAL task count.
-Right, in order: red outlined "Clear All" button, filled green "Add" button.
+- A small muted date line showing today's full weekday, month, day, and year appears above the controls.
+- Above the task list. Left: heading "All Tasks" with a badge showing the TOTAL task count.
+- Right, in order: red outlined "Clear All" button, filled green "Add" button.
 
 ### Task list
 Not a table. Each task is a horizontal row strip, similar to an email inbox.
@@ -31,14 +32,14 @@ Not a table. Each task is a horizontal row strip, similar to an email inbox.
 
 ### Footer
 Fixed at the bottom. Single line showing the count per status only (the total lives in the header badge).
-Example: `2 TODO · 2 IN_PROGRESS · 2 DONE`
+Example: `2 Todo · 2 In Progress · 2 Done`
 Computed on the client from the task list. There is no overdue count in the footer.
 
 ## Indicators
 
 Status badge (colored pill):
 - TODO: blue
-- IN_PROGRESS: orange
+- IN PROGRESS: orange
 - DONE: purple
 
 Priority (small colored circle with a letter):
@@ -64,6 +65,7 @@ Fields:
 - Due Date (date picker, optional)
 
 Buttons: Cancel, green filled "Create".
+Note: the Add mock shows MEDIUM as the default priority. This is outdated; the default is LOW (FR7).
 
 ### Edit Task
 Same layout as Add, fields pre-filled with the task's data. Submit button says "Update".
