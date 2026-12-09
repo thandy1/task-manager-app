@@ -7,6 +7,7 @@ A full-stack task manager. Create, view, edit, and delete tasks, each with a sta
 - **Live app:** https://task-manager-app-tawny-gamma.vercel.app/
 - **Live API:** https://task-manager-app-6g5o.onrender.com/api/v1/tasks
 - **Version:** 0.1.0 (see [CHANGELOG](CHANGELOG.md))
+- **Public Repo:** https://github.com/thandy1/task-manager-app
 - **API design reflection:** [API_DESIGN_REFLECTION.md](API_DESIGN_REFLECTION.md)
 
 <!-- Screenshot: App screenshot -->
