@@ -22,7 +22,7 @@ describe("integration smoke test", () => {
         expect(res.status).toBe(200);
     });
 
-    it(`GET ${TASKS_URL}/tasks reaches the test database`, async () => {
+    it(`GET ${TASKS_URL} reaches the test database`, async () => {
         const res = await request(app).get(TASKS_URL);
         expect(res.status).toBe(200);
         expect(res.body).toEqual([]);
