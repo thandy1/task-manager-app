@@ -9,8 +9,6 @@ A full-stack task manager. Create, view, edit, and delete tasks, each with a sta
 - **Version:** 0.1.0 (see [CHANGELOG](CHANGELOG.md))
 - **API design reflection:** [API_DESIGN_REFLECTION.md](docs/API_DESIGN_REFLECTION.md)
 
-<!-- Screenshot: App screenshot -->
-
 ## Tech stack
 
 | Layer | Technology |
@@ -30,6 +28,7 @@ backend/                Express API, Prisma schema and migrations, tests
 frontend/               React application
 .github/workflows/      CI workflows
 docker-compose.yml      Local database, migrations, and API
+docs/                   Testing, Docker, Prisma guides and API design reflection
 ```
 
 ## Prerequisites
@@ -104,6 +103,8 @@ Base path: `/api/v1`. The full contract is in [`backend/openapi.yaml`](backend/o
 | GET | `/tasks/{id}` | Get one task |
 | PATCH | `/tasks/{id}` | Update a task |
 | DELETE | `/tasks/{id}` | Delete one task |
+
+A `GET /health` endpoint (outside `/api/v1`) returns the service status and is used for the Docker smoke test.
 
 All errors use one JSON shape:
 
