@@ -108,13 +108,18 @@ jobs:
             exit 1
           fi
 
-  # JOB 3: build the real artifact and smoke-test it.
-  # WHY THIS EXISTS: the test job runs TypeScript source through Vitest, which
-  # resolves the @src/ alias itself. Only the compiled output in the Docker
-  # image exposed the alias bug, so this job runs the way production runs:
-  # compile, containerize, start, send a real request.
-  # Runs from the repo root (no working-directory) because it uses
-  # docker-compose.yml. It's independent of test-matrix, so both run in parallel.
+
+  # JOB 3: Build and smoke-test the Dockerized application stack.
+  # Builds the database, migration, and API images, then starts the
+  # services in dependency order: database healthy -> migrations
+  # complete -> API starts.
+  # Waits for the API health endpoint, then sends a request to an
+  # API endpoint that requires database connectivity to verify the
+  # application and migrated database work together.
+  # Displays container logs if anything fails and always tears down
+  # the stack and its volumes afterward.
+  # Runs independently of the test matrix, allowing both jobs to
+  # execute in parallel.
   docker-build:
     name: docker-build
     runs-on: ubuntu-latest
