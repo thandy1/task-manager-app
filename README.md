@@ -7,10 +7,7 @@ A full-stack task manager. Create, view, edit, and delete tasks, each with a sta
 - **Live app:** https://task-manager-app-tawny-gamma.vercel.app/
 - **Live API:** https://task-manager-app-6g5o.onrender.com/api/v1/tasks
 - **Version:** 0.1.0 (see [CHANGELOG](CHANGELOG.md))
-- **Public Repo:** https://github.com/thandy1/task-manager-app
-- **API design reflection:** [API_DESIGN_REFLECTION.md](API_DESIGN_REFLECTION.md)
-
-<!-- Screenshot: App screenshot -->
+- **API design reflection:** [API_DESIGN_REFLECTION.md](docs/API_DESIGN_REFLECTION.md)
 
 ## Tech stack
 
@@ -31,6 +28,7 @@ backend/                Express API, Prisma schema and migrations, tests
 frontend/               React application
 .github/workflows/      CI workflows
 docker-compose.yml      Local database, migrations, and API
+docs/                   Testing, Docker, Prisma guides and API design reflection
 ```
 
 ## Prerequisites
@@ -105,6 +103,8 @@ Base path: `/api/v1`. The full contract is in [`backend/openapi.yaml`](backend/o
 | GET | `/tasks/{id}` | Get one task |
 | PATCH | `/tasks/{id}` | Update a task |
 | DELETE | `/tasks/{id}` | Delete one task |
+
+A `GET /health` endpoint (outside `/api/v1`) returns the service status and is used for the Docker smoke test.
 
 All errors use one JSON shape:
 
